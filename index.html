@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Quiz</title>
+<style>
+body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:16px;background:#f4f6fb}
+h1{color:#1a56db}
+.box{background:#fff;padding:16px;border-radius:12px}
+button{display:block;width:100%;padding:12px;margin:8px 0;font-size:18px;border:1px solid #1a56db;background:#fff;border-radius:8px}
+select{width:100%;padding:12px;margin:8px 0;font-size:18px;border-radius:8px}
+#go,#next,#again{background:#1a56db;color:#fff}
+#next,#again{display:none}
+#why{display:none;border-color:#d97706;color:#92400e;background:#fffbeb}
+#reason{display:none;white-space:pre-line;background:#fffbeb;padding:12px;border-radius:8px;border:1px solid #d97706}
+#msg{font-weight:bold}
+#chap{color:#1a56db;font-weight:bold}
+.note{color:#555;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Matric Maths Quiz</h1>
+<div class="box" id="setup">
+<p>Board chunein:</p>
+<select id="board">
+<option>Punjab</option>
+<option>Sindh</option>
+<option>KPK</option>
+<option>Balochistan</option>
+<option>Federal</option>
+</select>
+<p>Class chunein:</p>
+<select id="cls" onchange="fillChapters()">
+<option value="9">9th</option>
+<option value="10">10th</option>
+</select>
+<p>Chapter chunein:</p>
+<select id="chapSel"></select>
+<button id="go" onclick="start()">Quiz shuru karein</button>
+<p class="note">Abhi sab boards ke liye common chapters hain. Board ke hisaab se farq aage shamil hoga.</p>
+</div>
+<div class="box" id="quiz" style="display:none">
+<p id="count"></p>
+<p id="chap"></p>
+<h2 id="q"></h2>
+<div id="opts"></div>
+<p id="msg"></p>
+<button id="why" onclick="showWhy()">Wajah dekhein</button>
+<p id="reason"></p>
+<button id="next" onclick="nextQ()">Agla sawal</button>
+<button id="again" onclick="restart()">Dobara khelein</button>
+</div>
+<script>
+var bank={
+"9":{
+"Algebraic Formulas":[
+{q:"(x + 3)^2 = ?",o:["x^2 + 9","x^2 + 6x + 9","x^2 + 3x + 9"],a:1,e:"Formula: (a + b)^2 = a^2 + 2ab + b^2\nYahan a = x aur b = 3.\nQadam 1: a^2 = x^2\nQadam 2: 2ab = 2 x x x 3 = 6x\nQadam 3: b^2 = 9\nJawab: x^2 + 6x + 9\nAam ghalti: bohat se students beech wala 2ab bhool jate hain."},
+{q:"(x - 5)(x + 5) = ?",o:["x^2 - 25","x^2 + 25","x^2 - 10x + 25"],a:0,e:"Formula: (a + b)(a - b) = a^2 - b^2\nYahan a = x aur b = 5.\nQadam 1: a^2 = x^2\nQadam 2: b^2 = 25\nQadam 3: beech ke +5x aur -5x aapas mein khatam ho jate hain.\nJawab: x^2 - 25"},
+{q:"Agar a + b = 10 aur ab = 21 ho to a^2 + b^2 = ?",o:["100","58","79"],a:1,e:"Formula: a^2 + b^2 = (a + b)^2 - 2ab\nQadam 1: (a + b)^2 = 10^2 = 100\nQadam 2: 2ab = 2 x 21 = 42\nQadam 3: 100 - 42 = 58\nJawab: 58\nAam ghalti: log 100 hi likh dete hain aur 2ab minus karna bhool jate hain."}
+],
+"Linear Equations":[
+{q:"3x - 5 = 16 to x = ?",o:["7","11","21"],a:0,e:"Maqsad: x ko akela karna.\nQadam 1: dono taraf 5 jama karein: 3x = 16 + 5 = 21\nQadam 2: dono taraf 3 se taqseem karein: x = 21 / 3 = 7\nJanch: 3 x 7 - 5 = 16, sahi hai.\nJawab: 7"},
+{q:"2(x + 4) = 18 to x = ?",o:["5","9","4"],a:0,e:"Qadam 1: bracket kholein: 2x + 8 = 18\nQadam 2: dono taraf se 8 ghatayein: 2x = 10\nQadam 3: 2 se taqseem karein: x = 5\nJanch: 2(5 + 4) = 18, sahi hai.\nJawab: 5"},
+{q:"x/4 + 3 = 8 to x = ?",o:["5","12","20"],a:2,e:"Qadam 1: dono taraf se 3 ghatayein: x/4 = 5\nQadam 2: dono taraf 4 se zarb dein: x = 5 x 4 = 20\nJanch: 20/4 + 3 = 8, sahi hai.\nJawab: 20"}
+],
+"Factorization":[
+{q:"x^2 + 5x + 6 ke factors kya hain?",o:["(x + 1)(x + 6)","(x + 2)(x + 3)","(x - 2)(x - 3)"],a:1,e:"Do aise number dhoondein jinka zarb 6 ho aur jama 5.\nQadam 1: 2 aur 3 (2 x 3 = 6 aur 2 + 3 = 5)\nQadam 2: factors: (x + 2)(x + 3)\nJanch: (x + 2)(x + 3) = x^2 + 5x + 6, sahi hai.\nJawab: (x + 2)(x + 3)"},
+{q:"3x^2 + 6x ke factors kya hain?",o:["3x(x + 2)","3(x + 2)","x(3x + 2)"],a:0,e:"Pehle common factor dhoondein.\nQadam 1: 3x^2 aur 6x dono mein 3x common hai.\nQadam 2: 3x^2 / 3x = x aur 6x / 3x = 2\nQadam 3: 3x ko bahar nikalein: 3x(x + 2)\nJanch: 3x(x + 2) = 3x^2 + 6x, sahi hai.\nJawab: 3x(x + 2)"},
+{q:"x^2 - 16 ke factors kya hain?",o:["(x - 4)^2","(x + 4)(x - 4)","(x + 8)(x - 2)"],a:1,e:"Ye do squares ka farq hai: a^2 - b^2 = (a + b)(a - b)\nQadam 1: x^2 = x^2 aur 16 = 4^2\nQadam 2: a = x aur b = 4\nJawab: (x + 4)(x - 4)\nAam ghalti: log (x - 4)^2 likh dete hain, lekin wo x^2 - 8x + 16 banta hai."}
+],
+"Indices (Exponents)":[
+{q:"2^3 x 2^2 = ?",o:["2^5","2^6","4^5"],a:0,e:"Qaida: aik hi base ho to powers jama hote hain. a^m x a^n = a^(m+n)\nQadam 1: base dono ka 2 hai.\nQadam 2: powers jama karein: 3 + 2 = 5\nJawab: 2^5 (yani 32)\nAam ghalti: log powers ko zarb de dete hain (6), jama nahi karte."},
+{q:"(3^2)^3 = ?",o:["3^5","3^6","3^8"],a:1,e:"Qaida: power ka power ho to powers zarb hote hain. (a^m)^n = a^(m x n)\nQadam 1: base 3 hai.\nQadam 2: powers zarb karein: 2 x 3 = 6\nJawab: 3^6 (yani 729)"},
+{q:"5^0 = ?",o:["0","1","5"],a:1,e:"Qaida: koi bhi number (zero ke ilawa) jiski power 0 ho, uska jawab 1 hota hai.\nKyun: 5^2 / 5^2 = 1, aur powers ghatane se 5^(2-2) = 5^0, yani 5^0 = 1\nJawab: 1\nAam ghalti: log 0 likh dete hain."}
+]
+},
+"10":{
+"Quadratic Equations":[
+{q:"x^2 - 5x + 6 = 0 ke hal (roots) kya hain?",o:["2 aur 3","-2 aur -3","1 aur 6"],a:0,e:"Do aise number dhoondein jinka zarb 6 ho aur jama -5.\nQadam 1: -2 aur -3 (zarb = 6, jama = -5)\nQadam 2: factors: (x - 2)(x - 3) = 0\nQadam 3: x - 2 = 0 ya x - 3 = 0\nJawab: x = 2 aur x = 3"},
+{q:"x^2 = 49 to x = ?",o:["sirf 7","7 aur -7","sirf -7"],a:1,e:"Dono taraf square root lein.\nx = plus ya minus root 49\nKyun ke 7 x 7 = 49 aur (-7) x (-7) = 49 bhi hota hai.\nJawab: x = 7 aur x = -7\nAam ghalti: log sirf 7 likhte hain aur -7 bhool jate hain."},
+{q:"x^2 + 4x + 4 = 0 ka discriminant (b^2 - 4ac) kitna hai?",o:["8","0","32"],a:1,e:"Yahan a = 1, b = 4, c = 4.\nQadam 1: b^2 = 16\nQadam 2: 4ac = 4 x 1 x 4 = 16\nQadam 3: 16 - 16 = 0\nJawab: 0\nMatlab: discriminant 0 ho to dono roots barabar hote hain."}
+],
+"Pythagoras":[
+{q:"Right angle triangle: perpendicular 3, base 4. Hypotenuse?",o:["7","5","12"],a:1,e:"Formula: hypotenuse^2 = perpendicular^2 + base^2\nQadam 1: 3^2 = 9 aur 4^2 = 16\nQadam 2: 9 + 16 = 25\nQadam 3: 25 ka square root = 5\nJawab: 5"},
+{q:"Hypotenuse 13, base 5 ho to perpendicular?",o:["8","12","18"],a:1,e:"Formula: perpendicular^2 = hypotenuse^2 - base^2\nQadam 1: 13^2 = 169 aur 5^2 = 25\nQadam 2: 169 - 25 = 144\nQadam 3: 144 ka square root = 12\nJawab: 12\nYaad rakhein: sab se lamba side hypotenuse hota hai, us se minus karte hain."},
+{q:"Kya 6, 8, 10 se right angle triangle ban sakta hai?",o:["Haan","Nahi","Pata nahi chal sakta"],a:0,e:"Sab se lamba side 10 hai, usay hypotenuse maanein.\nQadam 1: 6^2 + 8^2 = 36 + 64 = 100\nQadam 2: 10^2 = 100\nDono barabar hain, to Pythagoras sahi baithta hai.\nJawab: Haan"}
+],
+"Trigonometry":[
+{q:"sin 30 degree = ?",o:["1/2","root 3 / 2","1"],a:0,e:"Ye ek yaad karne wali value hai.\nTable: sin 30 = 1/2, sin 45 = 1 / root 2, sin 60 = root 3 / 2\nJawab: 1/2\nTarkeeb: 30, 45, 60 ke sin ki values barhti jati hain: chhoti se bari."},
+{q:"Right angle triangle mein perpendicular 3, hypotenuse 5 ho to sin(theta) = ?",o:["3/5","4/5","3/4"],a:0,e:"Formula: sin(theta) = perpendicular / hypotenuse\nQadam 1: perpendicular = 3\nQadam 2: hypotenuse = 5\nQadam 3: sin(theta) = 3/5\nJawab: 3/5\nAam ghalti: log base (4) istemal kar lete hain, jo cos mein aata hai."},
+{q:"sin^2(theta) + cos^2(theta) = ?",o:["0","1","2"],a:1,e:"Ye trigonometry ki bunyadi shakl (identity) hai, jo har angle ke liye sahi hai.\nSabot: sin = P/H aur cos = B/H\nP^2/H^2 + B^2/H^2 = (P^2 + B^2)/H^2\nPythagoras se P^2 + B^2 = H^2, to jawab H^2/H^2 = 1\nJawab: 1"}
+]
+}
+};
+var qs=[],i=0,score=0,done=false;
+function fillChapters(){
+var c=document.getElementById("cls").value;
+var h="";
+for(var n in bank[c]){h+="<option>"+n+"</option>";}
+document.getElementById("chapSel").innerHTML=h;
+}
+function start(){
+var b=document.getElementById("board").value;
+var c=document.getElementById("cls").value;
+var ch=document.getElementById("chapSel").value;
+qs=bank[c][ch];
+i=0;score=0;
+document.getElementById("setup").style.display="none";
+document.getElementById("quiz").style.display="block";
+document.getElementById("chap").dataset.t=b+" Board - Class "+c+" - "+ch;
+  show();
+}
+function show(){
+done=false;
+document.getElementById("count").innerText="Sawal "+(i+1)+" / "+qs.length;
+document.getElementById("chap").innerText=document.getElementById("chap").dataset.t;
+document.getElementById("q").innerText=qs[i].q;
+document.getElementById("msg").innerText="";
+document.getElementById("reason").style.display="none";
+document.getElementById("why").style.display="none";
+document.getElementById("next").style.display="none";
+document.getElementById("again").style.display="none";
+var h="";
+for(var k=0;k<qs[i].o.length;k++){
+h+='<button onclick="pick('+k+')">'+qs[i].o[k]+'</button>';
+}
+document.getElementById("opts").innerHTML=h;
+}
+function pick(k){
+if(done)return;
+done=true;
+if(k==qs[i].a){score++;document.getElementById("msg").innerText="Sahi!";}
+else{document.getElementById("msg").innerText="Ghalat. Sahi jawab: "+qs[i].o[qs[i].a];}
+document.getElementById("why").style.display="block";
+document.getElementById("next").style.display="block";
+}
+function showWhy(){
+var r=document.getElementById("reason");
+r.innerText=qs[i].e;
+r.style.display="block";
+document.getElementById("why").style.display="none";
+}
+function nextQ(){
+i++;
+if(i<qs.length){show();}
+else{
+document.getElementById("count").innerText="";
+document.getElementById("chap").innerText="";
+document.getElementById("q").innerText="Aap ka score: "+score+" / "+qs.length;
+document.getElementById("opts").innerHTML="";
+document.getElementById("msg").innerText="";
+document.getElementById("reason").style.display="none";
+document.getElementById("why").style.display="none";
+document.getElementById("next").style.display="none";
+document.getElementById("again").style.display="block";
+}
+}
+function restart(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("setup").style.display="block";
+}
+fillChapters();
+</script>
+</body>
+</html>
